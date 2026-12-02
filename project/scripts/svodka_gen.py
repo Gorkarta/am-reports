@@ -159,6 +159,9 @@ def rng(a):
         r.append(str(st) if st==p else f"{st}–{p}")
         if x is not None:st=p=x
     return ", ".join(r)
+# Канал продаж в списке новых продаж — бейдж под суммой (вариант Б, с 02.12.2026; Инструкция, п. 8.2.4.3)
+def badge(name,col):
+    return f"<div><span style='display:inline-block;margin-top:3px;padding:1px 7px;border-radius:9px;font-size:11px;font-weight:600;line-height:15px;white-space:nowrap;color:{col};background:{col}2e'>{name}</span></div>"
 def skey(n):
     mm=re.search(r'\d+',n);return (0 if n=='Танцпол' else 1,int(mm.group()) if mm else 0,n)
 ZORD=['Танцпол','Фан-зона','Партер','Ложи','Лаунж и боксы','Секторы 100','Балконы','Секторы 300']
@@ -171,13 +174,13 @@ for z in ZORD:
     for sn in sorted(zs.sname.unique(),key=skey):
         g=zs[zs.sname==sn];rows=""
         if sn=='Танцпол':
-            for p,x in g.groupby('price'):rows+=f"<div class=it><div class=a>Без ряда и номера<div class=sm>{x.ts.min().strftime('%d.%m %H:%M')}</div></div><div class=rt><b>{n_(x.price.sum())} ₽</b><div class=sm>{len(x)} × {n_(p)}</div></div></div>"
+            for (p,sc,cc),x in g.groupby(['price','src','col'],sort=False):rows+=f"<div class=it><div class=a>Без ряда и номера<div class=sm>{x.ts.min().strftime('%d.%m %H:%M')} · {len(x)} × {n_(p)}</div></div><div class=rt><b>{n_(x.price.sum())} ₽</b>{badge(sc,cc)}</div></div>"
         else:
-            for (r,p),x in g.assign(rn=g.row.astype(int),nn=g.num.astype(int)).groupby(['rn','price']):
-                rows+=f"<div class=it><div class=a><b>Ряд {r}</b> · {'места' if len(x)>1 else 'место'} {rng(x.nn)}<div class=sm>{x.ts.min().strftime('%d.%m %H:%M')}</div></div><div class=rt><b>{n_(x.price.sum())} ₽</b><div class=sm>{len(x)} × {n_(p)}</div></div></div>"
+            for (r,p,sc,cc),x in g.assign(rn=g.row.astype(int),nn=g.num.astype(int)).groupby(['rn','price','src','col']):
+                rows+=f"<div class=it><div class=a><b>Ряд {r}</b> · {'места' if len(x)>1 else 'место'} {rng(x.nn)}<div class=sm>{x.ts.min().strftime('%d.%m %H:%M')} · {len(x)} × {n_(p)}</div></div><div class=rt><b>{n_(x.price.sum())} ₽</b>{badge(sc,cc)}</div></div>"
         nrows=rows.count('<div class=it>');title=sn
         html=(f"<div class=sh style='margin:10px 0 5px'>{z}</div>" if first else '')+f"<div class=list style='margin-bottom:8px'><div class=zh>{title} <span>{len(g)} бил. · {n_(g.price.sum())} ₽</span></div>{rows}</div>"
-        units.append((z,html,(28 if first else 0)+36+nrows*54+8));first=False
+        units.append((z,html,(28 if first else 0)+36+nrows*58+8));first=False
 if not units: units.append(('x',"<div class=list><div class=it><div class=a>Новых продаж за период нет</div></div></div>",70))
 RA=refunds(PRE);RB=refunds(CUR)
 rn=RB[~RB.id.isin(RA.id)].copy();rn['seat_id']=rn.seat_id.astype(int)
