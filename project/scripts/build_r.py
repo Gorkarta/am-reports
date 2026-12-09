@@ -75,6 +75,7 @@ for zn in order:
   else:
     for k,v in sorted([(k,v) for k,v in secs.items() if zone(k)==zn],key=lambda kv:-(kv[1]['n']/kv[1]['cap'] if kv[1]['cap'] else 0)):
       if not v['cap']: continue
+      if v['min']!=v['min']: continue  # 09.12.2026: группа без цены (Ложа 221, только пригласительные) — строкой в withdrawn
       pr=n(v['min']) if v['min']==v['max'] else f"{n(v['min'])}–{n(v['max'])}"
       rows.append(srow(k,pr,v['cap'],v['n'],v['r'],v['min'] if v['min']==v['max'] else None))
     for a_,b_ in C.get('withdrawn',{}).get(zn,[]): rows.append(f"<div class=it><div class=sm>{a_}</div><div class='rt sm'>{b_}</div></div>")
