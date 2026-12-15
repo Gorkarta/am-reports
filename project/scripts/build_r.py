@@ -1,3 +1,4 @@
+import datetime as dt
 import re
 import json, math, sys
 C=json.load(open(sys.argv[1]))
@@ -33,11 +34,11 @@ AU=d['au']['avg']
 def wbars(H=170,Wd=364):
   L=34; ih=H-24-12; ym=top(max(max(w[1],w[2]) for w in W)); s=axisY(ym,L,Wd,ih); gw=(Wd-L)/len(W)
   for i,w in enumerate(W):
-    bw=min(35,(gw-6)/2); x0=L+i*gw+gw/2-bw-1.5
+    dense=len(W)>8; gp=1 if dense else 3; bw=min(35,(gw-(4 if dense else 6))/2); x0=L+i*gw+gw/2-bw-gp/2
     for j,(v,c) in enumerate([(w[2],'#5b8def'),(w[1],'#ffb238')]):
-      h=ih*v/ym; x=x0+j*(bw+3)
-      s+=f"<rect x={x} y={10+ih-h} width={bw} height={h} rx=3 fill='{c}'/><text x={x+bw/2} y={10+ih-h-5} text-anchor=middle class=vl style='font-size:{10 if bw>=30 else 8.5}px'>{n(v)}</text>"
-    s+=f"<text x={L+i*gw+gw/2} y={H-4} text-anchor=middle class=ax>{w[5]}</text>"
+      h=ih*v/ym; x=x0+j*(bw+gp); tx='' if dense and j==0 else n(v)
+      s+=f"<rect x={x} y={10+ih-h} width={bw} height={h} rx=3 fill='{c}'/><text x={x+bw/2} y={10+ih-h-5} text-anchor=middle class=vl style='font-size:{10 if bw>=30 else 8.5}px'>{tx}</text>"
+    s+=f"<text x={L+i*gw+gw/2} y={H-4} text-anchor=middle class=ax{' style="font-size:8px"' if dense else ''}>{w[5][:5] if dense else w[5]}</text>"
   if C.get('min_t'):
     pts=[(L+i*gw+gw/2,10+ih-ih*(w[2]*C['min_t']/GT)/ym) for i,w in enumerate(W)]
     s+="<polyline points='"+' '.join(f"{x:.1f},{y:.1f}" for x,y in pts)+"' fill=none stroke='#34d399' stroke-width=2 stroke-dasharray='5 4'/>"+''.join(f"<circle cx={x:.1f} cy={y:.1f} r=3 fill='#34d399'/>" for x,y in pts)
@@ -46,9 +47,17 @@ DL=C.get('daily') or d['daily']
 def daily(key,k=1,H=190,Wd=364):
   pts=[(r['d'][8:10],r[key]/k) for r in DL]
   L=30; ih=H-24-12; ym=top(max(v for _,v in pts)); s=axisY(ym,L,Wd,ih); gw=(Wd-L)/len(pts)
+  dense=len(pts)>35; lab=set(range(len(pts))); gap=1 if dense else 4
+  if dense:  # длинный период: подписи — пиковые дни и последний день, даты — понедельники
+    lab={len(pts)-1}
+    for q in sorted(range(len(pts)),key=lambda q:-pts[q][1]):
+      if len(lab)<9 and all(abs(q-z)>=7 for z in lab): lab.add(q)
   for i,(dd,v) in enumerate(pts):
-    v=int(v+0.5); h=ih*v/ym; x=L+i*gw+2; w=gw-4; col='#8b5cf6' if i==len(pts)-1 else '#ffb238'
-    s+=f"<rect x={x} y={10+ih-h} width={w} height={h} rx=2 fill='{col}'/><text x={x+w/2} y={10+ih-h-4} text-anchor=middle class=vl style='font-size:9.5px'>{v}</text><text x={x+w/2} y={H-4} text-anchor=middle class=ax style='font-size:9.5px'>{dd}</text>"
+    v=int(v+0.5); h=ih*v/ym; x=L+i*gw+gap/2; w=gw-gap; col='#8b5cf6' if i==len(pts)-1 else '#ffb238'
+    s+=f"<rect x={x:.2f} y={10+ih-h:.2f} width={w:.2f} height={h:.2f} rx={0.5 if dense else 2} fill='{col}'/>"
+    if i in lab: s+=f"<text x={min(x+w/2,Wd-9):.1f} y={10+ih-h-4:.1f} text-anchor=middle class=vl style='font-size:9.5px'>{v}</text>"
+    if not dense: s+=f"<text x={x+w/2} y={H-4} text-anchor=middle class=ax style='font-size:9.5px'>{dd}</text>"
+    elif dt.date.fromisoformat(DL[i]['d']).weekday()==0 and (len(pts)-i)>3 and ((len(pts)-i)//7)%2==0: s+=f"<text x={x+w/2:.1f} y={H-4} text-anchor=middle class=ax style='font-size:9px'>{DL[i]['d'][8:10]}.{DL[i]['d'][5:7]}</text>"
   return f"<svg viewBox='0 0 {Wd} {H}' width=100%>{s}</svg>"
 secs={r['sec']:dict(r,n=int(r['n'])) for r in d['sec'] if r['cap']>0 or r['n']>0}
 order=['Танцпол','Фан-зона','Партер','Ложи','Лаунж и премиум-боксы','Секторы 100','Балконы','Секторы 300']
@@ -153,9 +162,16 @@ for w in W+[['Итого',real,PLAN_N,T['r'],PLAN_R]]:
     rv=f"выручка {n(w[3])} ₽ · план за период — 0 ₽"; tv=''
   wit+=f"<div class=it><div><div class=a>{w[0]}</div><div class=sm>{rv}</div></div><div class=rt><b>{w[1]}</b> <span class=sm>из {n(w[2])}</span>{tv}</div></div>"
 for _p in json.load(open(C['svodka'])): pg(1,_p)
-pg(1,f"""<h3 style='margin-top:0'>{C.get('weeks_title','Темп по неделям')}</h3>
-<div class=card><div class=t>{C.get('weeks_cap','Билетов за неделю: факт и план')}</div>{wbars((30 if len(W)>=10 else 70 if len(W)>6 else 115) if len(W)>5 else 170)}<div class=lg><i style="background:#5b8def"></i>План<i style="background:#ffb238"></i>Факт{('<i style="background:#34d399"></i>План-минимум' if MINT else '')}</div></div>
-<style>#wk .it{{padding:{4 if len(W)<8 else 1}px 12px}}{'#wk .a{font-size:11.5px;line-height:1.2}#wk .sm{font-size:10px;line-height:1.2}#wk b{font-size:13px}' if len(W)>=9 else ''}{'#wk .it{padding:0 12px}#wk .a{font-size:11px;line-height:1.1}#wk .sm{font-size:9.5px;line-height:1.1}#wk b{font-size:12px}' if len(W)>=12 else ''}{'#wk .a{line-height:1.05}#wk .sm{font-size:9px;line-height:1.05}' if len(W)>=13 else ''}{'#wk .a{font-size:10.5px;line-height:1}#wk .sm{font-size:8.5px;line-height:1}#wk b{font-size:11.5px}' if len(W)>=14 else ''}</style><div class=list id=wk style='margin-top:8px'>{wit}</div><div class=foot style='margin-top:8px'>{C['weeks_foot']}</div>""")
+_wr=wit.split("<div class=it>")[1:]; _wr=["<div class=it>"+x for x in _wr]
+_wst="<style>#wk .it{padding:5px 12px}#wk .a{font-size:12px;line-height:1.2}#wk .sm{font-size:10.5px;line-height:1.25}#wk b{font-size:13px}</style>"
+def _wch(H): return f"""<h3 style='margin-top:0'>{C.get('weeks_title','Темп по неделям')}</h3>
+<div class=card><div class=t>{C.get('weeks_cap','Билетов за неделю: факт и план')}</div>{wbars(H)}<div class=lg><i style="background:#5b8def"></i>План<i style="background:#ffb238"></i>Факт{('<i style="background:#34d399"></i>План-минимум' if MINT else '')}</div></div>"""
+if len(W)>=10:
+  _k=6
+  pg(1,_wst+_wch(210)+f"<div class=list id=wk style='margin-top:8px'>{''.join(_wr[:_k])}</div>")
+  pg(1,_wst+f"<h3 style='margin-top:0'>{C.get('weeks_title','Темп по неделям')} (продолжение)</h3><div class=list id=wk>{''.join(_wr[_k:])}</div><div class=foot style='margin-top:8px'>{C['weeks_foot']}</div>")
+else:
+  pg(1,_wst+_wch(115 if len(W)>5 else 170)+f"<div class=list id=wk style='margin-top:8px'>{wit}</div><div class=foot style='margin-top:8px'>{C['weeks_foot']}</div>")
 pg(1,f"""<h3 style='margin-top:0'>Продажи по дням</h3>
 <div class=card><div class=t>Билетов в день, {C['days_caption']}</div>{daily('n')}</div>
 <div class=card style="margin-top:10px"><div class=t>Выручка в день, тыс. ₽</div>{daily('r',1000)}<div class=lg><i style="background:#8b5cf6"></i>{C['partial_day']}</div></div>
