@@ -107,9 +107,10 @@ ZL=dict(ZC);ZL['Лаунж']=ZC['Лаунж и боксы']
 bub="";lbl=""
 fmtk=lambda v:(str(round(v/1000,1)).replace('.0','').replace('.',','))+' тыс.'
 circ=[(r.ox,r.oy,r.rad*1.75+60*SC) for r in orders.itertuples()]
-placed=[]
+placed=[];_vx,_,_vw,_=map(float,VB.split())
 def hit(rect,ex=None):
     x0,y0,x1,y1=rect
+    if x0<_vx or x1>_vx+_vw:return True  # 18.12.2026: подпись не выходит за край схемы
     for cx,cy,cr in circ:
         if x0-cr<cx<x1+cr and y0-cr<cy<y1+cr and (max(x0,min(cx,x1))-cx)**2+(max(y0,min(cy,y1))-cy)**2<cr*cr:return True
     for p in placed:
@@ -128,7 +129,7 @@ for r in orders.sort_values('r',ascending=False).itertuples():
         x0=x if a=='start' else (x-w if a=='end' else x-w/2);rect=(x0,y-h,x0+w,y+60*SC)
         if not hit(rect):pick=(x,y,a,rect);break
     if pick is None:
-        x,y,a=cands[0];x0=x;rect=(x0,y-h,x0+w,y+60*SC);pick=(x,y,a,rect)
+        x,y,a=next((c for c in cands if _vx<=(c[0] if c[2]=='start' else c[0]-w if c[2]=='end' else c[0]-w/2)<=_vx+_vw-w),cands[0]);x0=x if a=='start' else (x-w if a=='end' else x-w/2);rect=(x0,y-h,x0+w,y+60*SC);pick=(x,y,a,rect)
     placed.append(pick[3]);lbl+=f"<text x='{pick[0]:.0f}' y='{pick[1]:.0f}' fill='#fff' font-size='{520*SC:.0f}' font-weight='800' text-anchor='{pick[2]}' font-family='Inter'>{t}</text>"
 zl=""
 ZPS={'89':{'Танцпол':[(9600,16650)],'Партер':[(9600,12100)],'Секторы 100':[(9600,7700),(9600,9300),(6300,10300),(12900,10300)],'Секторы 300':[(9600,1000)],'Балконы':[(2000,12700),(17300,12700)],'Лаунж':[(3300,16700),(16100,16700)]},

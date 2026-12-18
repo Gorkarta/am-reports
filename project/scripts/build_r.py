@@ -129,7 +129,7 @@ def bul(items): return "<ul>"+''.join(f"<li>{x}</li>" for x in items)+"</ul>"
 def banner(num,title,sub): return f"<div class=sec-lbl>Раздел {num}</div><h2 style='font-size:19px;margin-bottom:4px'>{title}</h2><div class=meta style='margin-bottom:12px'>{sub}</div>"
 P={1:[],2:[],3:[]}
 def pg(s,b): P[s].append(b)
-cap=d['cap']; sold=T['n']; INV=C.get('inv',0); RET=C.get('ret',0); real=sold+INV; RU=d['rules']; OUT=RU['out']; INVO=RU['inv_out']; AV=RU['avail']; WB=RU['wd']+RU['book']; nr=GT-OUT-INVO
+cap=d['cap']; sold=T['n']; INV=C.get('inv',0); RET=C.get('ret',0); real=sold+INV; RU=d['rules']; OUT=RU['out']; INVO=RU['inv_out']; AV=RU['avail']; WB=RU['wd']+RU['book']; nr=GT-OUT-INVO; BB=max(GT,OUT+INVO)  # 18.12.2026: выведено больше плана — полоса по выведенному
 import plans_block as PB
 MINT,MINR=C.get('min_t'),C.get('min_r')
 if MINT:
@@ -146,8 +146,8 @@ pg(1,f"""<div class=brand>Аренамастер · Аналитика</div>
 <div class=k><div class=l>Ср. цена в продаже</div><div class=v>{n(AU)} ₽</div><div class=s>нужно {n(NEED)} ₽ · <span class={cls(AU/NEED-1)}>{sg(AU/NEED-1)}</span><br>до концерта {C['days_left']} дн.</div></div></div>
 """)
 pg(1,f"""{PATH}<div class=card style='margin-top:10px'><div class=t>Билеты: план, выведено, реализовано <span class=sm>(доли — от плана)</span></div>
-<svg viewBox='0 0 364 26' width=100%><rect x=0 y=4 width=364 height=18 rx=4 fill='#2a2635'/><rect x=0 y=4 width={364*(OUT+INVO)/GT:.1f} height=18 rx=4 fill='#6b6580'/><rect x=0 y=4 width={364*(real+AV)/GT:.1f} height=18 rx=4 fill='#5b8def'/><rect x=0 y=4 width={364*real/GT:.1f} height=18 rx=4 fill='#8b5cf6'/><rect x=0 y=4 width={364*sold/GT:.1f} height=18 rx=4 fill='#ffb238'/></svg>
-<div class=lg><span style='white-space:nowrap;margin-right:10px'><i style="background:#ffb238;margin-left:0"></i>продано {n(sold)}</span><span style='white-space:nowrap;margin-right:10px'><i style="background:#8b5cf6;margin-left:0"></i>пригл. {INV}</span><span style='white-space:nowrap'><i style="background:#5b8def;margin-left:0"></i>доступно к покупке {n(AV)}</span><br>{('<span style="white-space:nowrap;margin-right:10px"><i style="background:#6b6580;margin-left:0"></i>снято / бронь '+n(WB)+'</span>') if WB else ''}<span style='white-space:nowrap'><i style="background:#2a2635;border:1px solid #4a4458;margin-left:0"></i>не выведено {n(nr)}</span></div>
+<svg viewBox='0 0 364 26' width=100%><rect x=0 y=4 width=364 height=18 rx=4 fill='#2a2635'/><rect x=0 y=4 width={364*(OUT+INVO)/BB:.1f} height=18 rx=4 fill='#6b6580'/><rect x=0 y=4 width={364*(real+AV)/BB:.1f} height=18 rx=4 fill='#5b8def'/><rect x=0 y=4 width={364*real/BB:.1f} height=18 rx=4 fill='#8b5cf6'/><rect x=0 y=4 width={364*sold/BB:.1f} height=18 rx=4 fill='#ffb238'/></svg>
+<div class=lg><span style='white-space:nowrap;margin-right:10px'><i style="background:#ffb238;margin-left:0"></i>продано {n(sold)}</span><span style='white-space:nowrap;margin-right:10px'><i style="background:#8b5cf6;margin-left:0"></i>пригл. {INV}</span><span style='white-space:nowrap'><i style="background:#5b8def;margin-left:0"></i>доступно к покупке {n(AV)}</span><br>{('<span style="white-space:nowrap;margin-right:10px"><i style="background:#6b6580;margin-left:0"></i>снято / бронь '+n(WB)+'</span>') if WB else ''}<span style='white-space:nowrap'><i style="background:#2a2635;border:1px solid #4a4458;margin-left:0"></i>{('не выведено '+n(nr)) if nr>=0 else ('не выведено 0 · выведено сверх плана '+n(-nr))}</span></div>
 <div style='display:grid;grid-template-columns:1fr 1.15fr 1.15fr .8fr;gap:4px;margin-top:8px;text-align:center'>
 <div><div class=sm>План</div><b style='font-size:16px'>{n(GT)}</b></div>
 <div><div class=sm>Выведено</div><b style='font-size:16px'>{n(OUT)}</b> <span class=sm>· {pc(OUT/GT*100,1)}%</span></div>
