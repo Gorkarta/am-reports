@@ -190,7 +190,7 @@ for hdr,rows in blocks:
     if cnt>=PER-1: flush()
     take=rows[i:i+PER-cnt-1]; cur.append(hdr if i==0 else hdr.replace('</div>',' (продолжение)</div>',1)); cur+=take; cnt+=1+len(take); i+=len(take)
 flush()
-ch=[gs[:10]]+[gs[k:k+11] for k in range(10,len(gs),11)]
+ch=[gs[:10]]+[gs[k:k+10] for k in range(10,len(gs),10)]
 for i,c in enumerate(ch):
   pg(1,("<h3 style='margin-top:0'>Продажи по ценовым группам</h3><div class=meta style='margin:-4px 0 8px'>В среднем по залу продано "+pc(AVG,1)+"% мест в продаже</div>" if i==0 else "<h3 style='margin-top:0'>Продажи по ценовым группам (продолжение)</h3>")+lst(c)+(f"<div class=foot>«×N к среднему» — во сколько раз доля проданных мест группы выше или ниже средней по залу. Метка: быстро — ×1,5 и выше, в среднем — ×0,67–1,5, медленно — ниже ×0,67; «новая» — группа создана после прошлой выгрузки. «(было …)» — цена мест группы в прошлой выгрузке. «За 7 дней» — {C['d7']}.</div>" if i==len(ch)-1 else ''))
 N_=d['new']
@@ -203,7 +203,12 @@ pg(2,f"""{banner(2,'Новости и изменения',C['period'])}
 _re=EV[ES:];_ec=C.get('ev_chunk',4)
 for _i in range(0,len(_re),_ec): pg(2,f"""<h3 style='margin-top:0'>Всплески и события (продолжение)</h3>{bul(_re[_i:_i+_ec])}""")
 _pcs=[x for x in re.split(r"(?=<div class=it>|<div class=zh>)",it) if x]
-_chs=[_pcs[i:i+13] for i in range(0,len(_pcs),13)] or [[]]
+_chs=[]
+while _pcs:
+  _k=13
+  if len(_pcs)>_k and '<div class=zh>' in _pcs[_k-1][:20]: _k-=1  # заголовок зоны не оставлять последним на странице
+  _chs.append(_pcs[:_k]); _pcs=_pcs[_k:]
+_chs=_chs or [[]]
 for _i,_c in enumerate(_chs):
   pg(2,f"""<h3 style='margin-top:0'>Переоценка и вывод в продажу{' (продолжение)' if _i else ''}</h3>"""+("" if _i else f"""<div class=meta style="margin:-4px 0 8px">{C['change_when']}</div>""")+lst([''.join(_c) or "<div class=it><div class=a>Цены и состав мест в продаже без изменений</div></div>"]))
 _cg=bsplit(C['changed'],1500)

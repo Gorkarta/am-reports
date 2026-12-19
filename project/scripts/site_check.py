@@ -49,7 +49,7 @@ def calc(rev,snap):
             gs=scg[c]
             chs.append(dict(id=c,name=cr['name'],site=is_site(cr['name']),
                 avail=tot if not gs else sum(v for g,v in avail[p].items() if g in gs),
-                bound=[dict(name=tg[g]['name'],price=tar.get(g,float(tg[g]['price'] or 0)),free=avail[p].get(g,0),created=tg[g]['created_at'][:16]) for g in gs if g in tg],
+                bound=[dict(gid=g,name=tg[g]['name'],price=tar.get(g,float(tg[g]['price'] or 0)),free=avail[p].get(g,0),created=tg[g]['created_at'][:16]) for g in gs if g in tg],
                 upd=cr['updated_at'][:16],sales7=sum(1 for x in w7 if x[3]==c)))
         if not any(c['site'] for c in chs): continue
         if tot==0 and not w7: continue
@@ -84,7 +84,7 @@ for p,e in cur.items():
     e['site_prev']=q.get('site'); e['total_prev']=q.get('total')
     pc={c['id']:c for c in q.get('channels',[])}
     e['ch_changes']=[dict(name=c['name'],was=[b['name'] for b in pc[c['id']]['bound']],now=[b['name'] for b in c['bound']],upd=c['upd'])
-                     for c in e['channels'] if c['id'] in pc and {b['name'] for b in pc[c['id']]['bound']}!={b['name'] for b in c['bound']}]
+                     for c in e['channels'] if c['id'] in pc and {b['gid'] for b in pc[c['id']]['bound']}!={b['gid'] for b in c['bound']}]  # по id группы: переименование группы — не изменение привязки (19.12.2026)
     e['new_alert']=e['alert'] and not q.get('alert')
 json.dump(dict(snap=snap.isoformat(' ')[:16],prev=psnap.isoformat(' ')[:16],events=cur),open(A.out,'w'),ensure_ascii=False,indent=1)
 for e in sorted(cur.values(),key=lambda e:e['start']):
