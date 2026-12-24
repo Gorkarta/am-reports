@@ -28,7 +28,7 @@ def path(real,rev,MINT,MINR,GT,GR):
      f"{bar(rev,GR,MINR)}"
      f"<div class=lb>Билеты</div><div class=n>{n_(real)}</div><div class=n>{n_(MINT)}<small>{pct1(real/MINT)}</small></div><div class=n>{n_(GT)}<small>{pct1(real/GT)}</small></div>"
      f"{bar(real,GT,MINT)}</div>"
-     f"<div class=rest>До минимума осталось: <b>{mlnp(max(MINR-rev,0),keep=True)}</b> · <b>{n_(max(MINT-real,0))} {'билет' if (MINT-real)%10==1 and (MINT-real)%100!=11 else ('билета' if 2<=(MINT-real)%10<=4 and not 12<=(MINT-real)%100<=14 else 'билетов')}</b></div>"
+     f"<div class=rest>До минимума осталось: <b>{mlnp(max(MINR-rev,0),keep=True)}</b> · <b>{n_(max(MINT-real,0))} {'билет' if max(MINT-real,0)%10==1 and max(MINT-real,0)%100!=11 else ('билета' if 2<=max(MINT-real,0)%10<=4 and not 12<=max(MINT-real,0)%100<=14 else 'билетов')}</b></div>"
      f"<div class=sub style='margin-top:6px'>зелёная метка — план-минимум; полоса — до расчётной цели; % — доля выполнения</div></div>")
 CSS="""<style>.pgm{display:grid;grid-template-columns:62px 1fr 1fr 1fr;column-gap:8px;align-items:start}
 .pgm .h{color:#a29cb3;font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;padding-bottom:4px}
