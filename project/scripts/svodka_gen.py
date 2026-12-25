@@ -53,7 +53,7 @@ def zone(n):
     if n=='Партер':return 'Партер'
     if n.startswith('Фан'):return 'Фан-зона'
     if n.startswith('Ложа'):return 'Ложи'
-    if n.startswith(('Лаунж','Премиум')):return 'Лаунж и боксы'
+    if n.startswith(('Лаунж','Премиум')) or 'Лаунж' in n:return 'Лаунж и боксы'
     if n.startswith('Балкон'):return 'Балконы'
     if n.startswith('ММГН'):return 'Секторы 100'
     return 'Секторы 100' if int(re.search(r'\d+',n).group())<200 else 'Секторы 300'

@@ -6,7 +6,7 @@ def st(D,a):
     X=M(D,'85',a);g=X['g'].copy();t=X['t']
     for k in('sold','inv','book'):g[k]=g.seat_id.map(t[t.kind==k].groupby('seat_id').size()).fillna(0)
     g['free']=(g.n-g.sold-g.inv-g.book).clip(lower=0);g['on']=g.tar&g.chan&g.ins;g['z']=g.sec.map(zone);return X,g
-X,g=st('cur/',sys.argv[1]);Y,h=st('prev/','2026-12-23 05:57:28')
+X,g=st('cur/',sys.argv[1]);Y,h=st('prev/','2026-12-24 05:59:27')
 on=g[g.on];off=g[g.tar&~g.on]
 nm=X['tg'].set_index('id').name
 r=on.groupby(['cg']).agg(p=('p','first'),cap=('n','sum'),sold=('sold','sum'),inv=('inv','sum'),book=('book','sum'),free=('free','sum'))

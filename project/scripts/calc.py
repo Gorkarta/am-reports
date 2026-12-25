@@ -6,7 +6,7 @@ def zone(s):
   if s=='Партер':return 'Партер'
   if s.startswith('Фан'):return 'Фан-зона'
   if s.startswith('Ложа'):return 'Ложи'
-  if s.startswith(('Лаунж','Премиум')):return 'Лаунж и премиум-боксы'
+  if s.startswith(('Лаунж','Премиум')) or 'Лаунж' in s:return 'Лаунж и премиум-боксы'
   if s.startswith('Балкон'):return 'Балконы'
   return 'Секторы 100' if s[0]=='1' else 'Секторы 300'
 def load(D):
